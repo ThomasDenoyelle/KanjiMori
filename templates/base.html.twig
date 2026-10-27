@@ -2,6 +2,7 @@
 <html lang="fr">
     <head>
         <meta charset="UTF-8">
+        <meta name="description" content="Application de quiz japonais sur pour l'apprentissage des Kanji, de leur lecture et de leur traductions.">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{% block title %}Welcome!{% endblock %}</title>
         {{ pwa() }}
@@ -166,9 +167,9 @@
         {# -- flashbag end -- #}
 
         {# -- content -- #}
-        <div class="container mx-auto p-2 flex-1 min-h-screen">
+        <main class="container mx-auto p-2 flex-1 min-h-screen">
             {% block body %}{% endblock %}
-        </div>
+        </main>
         {# -- content end -- #}
 
         {# -- footer -- #}
