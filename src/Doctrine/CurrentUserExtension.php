@@ -12,7 +12,7 @@ use App\Entity\QuizAttempt;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 
-final class CurrentUserExtension implements QueryCollectionExtensionInterface, QueryItemExtensionInterface
+final readonly class CurrentUserExtension implements QueryCollectionExtensionInterface, QueryItemExtensionInterface
 {
     public function __construct(private Security $security)
     {
@@ -37,21 +37,24 @@ final class CurrentUserExtension implements QueryCollectionExtensionInterface, Q
 
         $rootAlias = $queryBuilder->getRootAliases()[0];
 
-        if (QuizAttempt::class === $resourceClass) {
-            $queryBuilder->andWhere(sprintf('%s.author = :current_user', $rootAlias))
+        if ($resourceClass === QuizAttempt::class) {
+            $queryBuilder
+                ->andWhere(sprintf('%s.author = :current_user', $rootAlias))
                 ->setParameter('current_user', $user);
         }
 
-        if (Quiz::class === $resourceClass) {
-            $queryBuilder->andWhere(sprintf('%s.author = :current_user OR %s.isPublic = true', $rootAlias, $rootAlias))
+        if ($resourceClass === Quiz::class) {
+            $queryBuilder
+                ->andWhere(sprintf('(%s.author = :current_user OR %s.isPublic = true)', $rootAlias, $rootAlias))
                 ->setParameter('current_user', $user);
         }
 
-        if (Folder::class === $resourceClass) {
-            $queryBuilder->andWhere(sprintf(
-                '%s.author = :current_user OR %s.isPublic = true OR :current_user MEMBER OF %s.members',
-                $rootAlias, $rootAlias, $rootAlias
-            ))
+        if ($resourceClass === Folder::class) {
+            $queryBuilder
+                ->andWhere(sprintf(
+                    '(%s.author = :current_user OR %s.isPublic = true OR :current_user MEMBER OF %s.members)',
+                    $rootAlias, $rootAlias, $rootAlias
+                ))
                 ->setParameter('current_user', $user);
         }
     }
