@@ -3,6 +3,11 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\FolderRepository;
 use App\State\CurrentUserProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -15,7 +20,15 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Entity(repositoryClass: FolderRepository::class)]
 #[HasLifecycleCallbacks]
 #[ApiResource(
+    operations: [
+        new Post(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER') and object.isAccessibleBy(user)"),
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Patch(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
+        new Delete(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
+    ],
     normalizationContext: ['groups' => ['folder:read']],
+    denormalizationContext: ['groups' => ['folder:write']],
     processor: CurrentUserProcessor::class
 )]
 class Folder
@@ -27,46 +40,54 @@ class Folder
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['folder:read', 'user:read'])]
+    #[Groups(['folder:read', 'folder:write', 'user:read'])]
     private ?string $title = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
-    #[Groups(['folder:read'])]
+    #[Groups(['folder:read', 'folder:write'])]
     private ?string $description = null;
 
     #[ORM\Column]
+    #[Groups(['folder:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['folder:read'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\Column]
+    #[Groups(['folder:read', 'folder:write'])]
     private ?bool $isPublic = null;
 
     #[ORM\ManyToOne(inversedBy: 'folders')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['folder:read'])]
     private ?User $author = null;
 
     /**
      * @var Collection<int, Quiz>
      */
     #[ORM\ManyToMany(targetEntity: Quiz::class, inversedBy: 'folders')]
+    #[Groups(['folder:read', 'folder:write'])]
     private Collection $quizzes;
 
     /**
      * @var Collection<int, User>
      */
     #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'sharedFolders')]
+    #[Groups(['folder:read'])]
     private Collection $members;
 
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'children')]
     #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    #[Groups(['folder:read', 'folder:write'])]
     private ?self $parent = null;
 
     /**
      * @var Collection<int, self>
      */
     #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'parent', cascade: ['persist', 'remove'])]
+    #[Groups(['folder:read'])]
     private Collection $children;
 
     public function __construct()
@@ -267,7 +288,7 @@ class Folder
 
     public function isAccessibleBy(User $user): bool
     {
-        if ($this->getAuthor() === $user) {
+        if ($this->isPublic() || $this->getAuthor() === $user) {
             return true;
         }
 
@@ -276,7 +297,7 @@ class Folder
         }
 
         $root = $this->getRootFolder();
-        if ($root->getAuthor() === $user || $root->getMembers()->contains($user)) {
+        if ($root->isPublic() || $root->getAuthor() === $user || $root->getMembers()->contains($user)) {
             return true;
         }
 

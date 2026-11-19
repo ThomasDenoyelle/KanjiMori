@@ -6,6 +6,11 @@ use ApiPlatform\Doctrine\Orm\Filter\BooleanFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\QuizRepository;
 use App\State\CurrentUserProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -16,6 +21,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Entity(repositoryClass: QuizRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[ApiResource(
+    operations: [
+        new Post(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER') and object.isAccessibleBy(user)"),
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Patch(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
+        new Delete(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
+    ],
     normalizationContext: ['groups' => ['quiz:read']],
     denormalizationContext: ['groups' => ['quiz:write']],
     processor: CurrentUserProcessor::class

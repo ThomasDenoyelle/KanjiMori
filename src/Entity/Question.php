@@ -18,15 +18,15 @@ class Question
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['quiz:read'])]
+    #[Groups(['quiz:read', 'quiz:write'])]
     private ?string $kanji = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['quiz:read'])]
+    #[Groups(['quiz:read', 'quiz:write'])]
     private ?string $reading = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['quiz:read'])]
+    #[Groups(['quiz:read', 'quiz:write'])]
     private ?string $translation = null;
 
     #[ORM\ManyToOne(inversedBy: 'questions')]
