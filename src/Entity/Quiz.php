@@ -51,7 +51,7 @@ class Quiz
      * @var Collection<int, Question>
      */
     #[ORM\OneToMany(targetEntity: Question::class, mappedBy: 'quiz', cascade: ['persist'], orphanRemoval: true)]
-    #[Groups(['quiz:read'])]
+    #[Groups(['quiz:read', 'quiz:write'])]
     private Collection $questions;
 
     /**
@@ -61,7 +61,7 @@ class Quiz
     private Collection $quizAttempts;
 
     #[ORM\Column]
-    #[Groups(['quiz:read'])]
+    #[Groups(['quiz:read', 'quiz:write'])]
     private ?bool $isPublic = false;
 
     /**
