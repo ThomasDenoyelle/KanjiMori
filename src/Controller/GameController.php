@@ -252,11 +252,13 @@ final class GameController extends AbstractController
     {
         if (!$quizAttempt) {
             $this->addFlash('error', 'Quiz introuvable !');
+
             return $this->redirectToRoute('home');
         }
 
         if ($user !== $quizAttempt->getAuthor()) {
             $this->addFlash('error', 'Accès refusé !');
+
             return $this->redirectToRoute('home');
         }
 
@@ -265,7 +267,7 @@ final class GameController extends AbstractController
         foreach ($quizAttempt->getAnswerAttempts() as $answer) {
             if (!$answer->isCorrect() && !in_array($answer->getQuestion()->getId(), $failedQuestionIds, true)) {
                 $failedQuestionIds[] = $answer->getQuestion()->getId();
-                $failedCount++;
+                ++$failedCount;
             }
         }
 
@@ -447,16 +449,19 @@ final class GameController extends AbstractController
     {
         if (!$quizAttempt) {
             $this->addFlash('error', 'Quiz introuvable !');
+
             return $this->redirectToRoute('home');
         }
 
         if ($user !== $quizAttempt->getAuthor()) {
             $this->addFlash('error', 'Action non autorisée !');
+
             return $this->redirectToRoute('home');
         }
 
-        if (!$this->isCsrfTokenValid('skip' . $quizAttempt->getId(), $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('skip'.$quizAttempt->getId(), $request->request->get('_token'))) {
             $this->addFlash('error', 'Action non autorisée (Token CSRF invalide).');
+
             return $this->redirectToRoute('game_play', ['quizAttempt' => $quizAttempt->getId()]);
         }
 
@@ -474,6 +479,7 @@ final class GameController extends AbstractController
 
         if (!$currentQuestion) {
             $this->addFlash('error', 'Une question de ce quiz a disparu.');
+
             return $this->redirectToRoute('game_results', ['quizAttempt' => $quizAttempt->getId()]);
         }
 
@@ -497,7 +503,6 @@ final class GameController extends AbstractController
         return $this->redirectToRoute('game_correction', ['answerAttempt' => $answerAttempt->getId()]);
     }
 
-
     /**
      * Make a new quiz attempt with only the questions that were answered incorrectly in a previous attempt.
      */
@@ -506,11 +511,13 @@ final class GameController extends AbstractController
     {
         if (!$quizAttempt) {
             $this->addFlash('error', 'Partie introuvable !');
+
             return $this->redirectToRoute('home');
         }
 
         if ($user !== $quizAttempt->getAuthor()) {
             $this->addFlash('error', 'Action non autorisée !');
+
             return $this->redirectToRoute('home');
         }
 
@@ -526,6 +533,7 @@ final class GameController extends AbstractController
 
         if (empty($failedQuestionIds)) {
             $this->addFlash('success', 'Félicitations, vous avez déjà réussi toutes les questions !');
+
             return $this->redirectToRoute('game_results', ['quizAttempt' => $quizAttempt->getId()]);
         }
 

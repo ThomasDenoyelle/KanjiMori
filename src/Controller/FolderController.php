@@ -62,9 +62,9 @@ final class FolderController extends AbstractController
     /**
      * Creates a new folder for the current user.
      *
-     * @param User                   $user          authenticated user creating the folder
-     * @param Request                $request       incoming form submission
-     * @param EntityManagerInterface $entityManager entity manager used to persist the folder
+     * @param User                   $user             authenticated user creating the folder
+     * @param Request                $request          incoming form submission
+     * @param EntityManagerInterface $entityManager    entity manager used to persist the folder
      * @param FolderRepository       $folderRepository repository used to load the user's folders
      */
     #[Route('/my-library/folder/new', name: 'library_folder_new')]
@@ -95,6 +95,7 @@ final class FolderController extends AbstractController
             if ($folder->getParent()) {
                 return $this->redirectToRoute('library_folder_show', ['folder' => $folder->getParent()->getId()]);
             }
+
             return $this->redirectToRoute('library_folder_show', ['folder' => $folder->getId()]);
         }
 

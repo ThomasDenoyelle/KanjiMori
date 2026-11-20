@@ -39,7 +39,7 @@
             <div class="card-actions flex grow flex-nowrap items-end mt-4">
 
                 {% if quiz.author === app.user %}
-                <a href="{{ path('library_quiz_update', { quiz: quiz.id }) }}">
+                <a href="{{ path('library_quiz_update', {quiz: quiz.id}) }}">
                     <button class="btn btn-sm btn-circle btn-warning" title="Modifier le quiz">
                         <i class="fa-solid fa-pen-to-square"></i>
                     </button>

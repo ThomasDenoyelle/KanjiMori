@@ -57,13 +57,14 @@ final class VocabularyController extends AbstractController
         Request $request,
         ApiService $apiService,
         EntityManagerInterface $em,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $text = (string) $request->request->get('japanese_text', '');
         $title = (string) $request->request->get('sheet_title', 'Nouvelle fiche');
 
         if (empty(trim($text))) {
             $this->addFlash('danger', 'Veuillez renseigner un texte en japonais.');
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
@@ -96,12 +97,14 @@ final class VocabularyController extends AbstractController
     public function update(#[CurrentUser] User $user, Request $request, EntityManagerInterface $entityManager, ?VocabularySheet $vocabularySheet): Response
     {
         if (!$vocabularySheet) {
-            $this->addFlash("error", "Fiche non trouvée.");
+            $this->addFlash('error', 'Fiche non trouvée.');
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
         if ($vocabularySheet->getAuthor() !== $user) {
-            $this->addFlash("error", "Vous n'avez pas la permission de modifier cette fiche.");
+            $this->addFlash('error', "Vous n'avez pas la permission de modifier cette fiche.");
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
@@ -124,21 +127,23 @@ final class VocabularyController extends AbstractController
     public function delete(#[CurrentUser] User $user, Request $request, EntityManagerInterface $entityManager, ?VocabularySheet $vocabularySheet): Response
     {
         if (!$vocabularySheet) {
-            $this->addFlash("error", "Fiche non trouvée.");
+            $this->addFlash('error', 'Fiche non trouvée.');
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
         if ($vocabularySheet->getAuthor() !== $user) {
-            $this->addFlash("error", "Vous n'avez pas la permission de modifier cette fiche.");
+            $this->addFlash('error', "Vous n'avez pas la permission de modifier cette fiche.");
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
-        if ($this->isCsrfTokenValid('delete_vocabulary_sheet_' . $vocabularySheet->getId(), $request->request->get('_token'))) {
+        if ($this->isCsrfTokenValid('delete_vocabulary_sheet_'.$vocabularySheet->getId(), $request->request->get('_token'))) {
             $entityManager->remove($vocabularySheet);
             $entityManager->flush();
-            $this->addFlash("success", "Fiche supprimée avec succès.");
+            $this->addFlash('success', 'Fiche supprimée avec succès.');
         } else {
-            $this->addFlash("error", "Erreur lors de la suppression. La fiche n'a pas été supprimée.");
+            $this->addFlash('error', "Erreur lors de la suppression. La fiche n'a pas été supprimée.");
         }
 
         return $this->redirectToRoute('library_vocabulary_list');
@@ -148,12 +153,14 @@ final class VocabularyController extends AbstractController
     public function show(#[CurrentUser] User $user, ?VocabularySheet $vocabularySheet): Response
     {
         if (!$vocabularySheet) {
-            $this->addFlash("error", "Fiche non trouvée.");
+            $this->addFlash('error', 'Fiche non trouvée.');
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
         if ($vocabularySheet->getAuthor() !== $user) {
-            $this->addFlash("error", "Vous n'avez pas la permission de modifier cette fiche.");
+            $this->addFlash('error', "Vous n'avez pas la permission de modifier cette fiche.");
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
@@ -166,18 +173,20 @@ final class VocabularyController extends AbstractController
     public function exportPdf(#[CurrentUser] User $user, ?VocabularySheet $vocabularySheet): Response
     {
         if (!$vocabularySheet) {
-            $this->addFlash("error", "Fiche non trouvée.");
+            $this->addFlash('error', 'Fiche non trouvée.');
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
         if ($vocabularySheet->getAuthor() !== $user) {
-            $this->addFlash("error", "Vous n'avez pas la permission de modifier cette fiche.");
+            $this->addFlash('error', "Vous n'avez pas la permission de modifier cette fiche.");
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
         $projectPath = $this->getParameter('kernel.project_dir');
-        $fontPath = $projectPath . '/public/fonts';
-        $cachePath = $projectPath . '/var/dompdf';
+        $fontPath = $projectPath.'/public/fonts';
+        $cachePath = $projectPath.'/var/dompdf';
 
         if (!is_dir($cachePath)) {
             mkdir($cachePath, 0775, true);
@@ -191,7 +200,7 @@ final class VocabularyController extends AbstractController
 
         $options = new Options();
         $options->setIsRemoteEnabled(true);
-        $options->setChroot($this->getParameter('kernel.project_dir') . '/public/fonts');
+        $options->setChroot($this->getParameter('kernel.project_dir').'/public/fonts');
         $options->setDefaultFont('NotoSansJP-Regular');
         $options->setIsFontSubsettingEnabled(true);
         $options->setFontDir($cachePath);
@@ -202,19 +211,21 @@ final class VocabularyController extends AbstractController
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
-        return new Response($dompdf->output(), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="vocabulary_sheet_' . $vocabularySheet->getTitle() . '.pdf"']);
+        return new Response($dompdf->output(), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="vocabulary_sheet_'.$vocabularySheet->getTitle().'.pdf"']);
     }
 
     #[Route('/my-library/vocabulary/{vocabularySheet}/convert-to-quiz', name: 'library_vocabulary_convert_to_quiz', requirements: ['vocabularySheet' => '\d+'])]
     public function convertToQuiz(#[CurrentUser] User $user, ?VocabularySheet $vocabularySheet, EntityManagerInterface $entityManager): Response
     {
         if (!$vocabularySheet) {
-            $this->addFlash("error", "Fiche non trouvée.");
+            $this->addFlash('error', 'Fiche non trouvée.');
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
         if ($vocabularySheet->getAuthor() !== $user) {
-            $this->addFlash("error", "Vous n'avez pas la permission de modifier cette fiche.");
+            $this->addFlash('error', "Vous n'avez pas la permission de modifier cette fiche.");
+
             return $this->redirectToRoute('library_vocabulary_list');
         }
 
@@ -223,8 +234,9 @@ final class VocabularyController extends AbstractController
         $quiz->setTitle($vocabularySheet->getTitle());
 
         foreach ($vocabularySheet->getItems() as $item) {
-            if ($item->getKanji() === null && $item->getReading() === null && $item->getTranslation() === null) {
-                $this->addFlash("warning", "La fiche contient des éléments vides. Veuillez les remplir avant de convertir en quiz.");
+            if (null === $item->getKanji() && null === $item->getReading() && null === $item->getTranslation()) {
+                $this->addFlash('warning', 'La fiche contient des éléments vides. Veuillez les remplir avant de convertir en quiz.');
+
                 return $this->redirectToRoute('library_vocabulary_list');
             }
             $question = new Question();
@@ -236,7 +248,7 @@ final class VocabularyController extends AbstractController
 
         $entityManager->persist($quiz);
         $entityManager->flush();
-        $this->addFlash("success", "La fiche a été convertie en quiz avec succès. Vous pouvez maintenant modifier votre quiz.");
+        $this->addFlash('success', 'La fiche a été convertie en quiz avec succès. Vous pouvez maintenant modifier votre quiz.');
 
         return $this->redirectToRoute('library_quiz_update', ['quiz' => $quiz->getId()]);
     }

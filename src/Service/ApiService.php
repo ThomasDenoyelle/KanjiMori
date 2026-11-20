@@ -35,7 +35,7 @@ class ApiService
     public function analyseText(string $text): array
     {
         try {
-            $response = $this->httpClientInterface->request('POST', $this->apiUrl . '/generate', [
+            $response = $this->httpClientInterface->request('POST', $this->apiUrl.'/generate', [
                 'headers' => [
                     'X-API-KEY' => $this->apiKey,
                     'Content-Type' => 'application/json',
@@ -49,7 +49,8 @@ class ApiService
 
             return $responseText['vocabulary'] ?? [];
         } catch (\Exception $e) {
-            $this->logger->error('Error while analyzing text: ' . $e->getMessage());
+            $this->logger->error('Error while analyzing text: '.$e->getMessage());
+
             return [];
         }
     }

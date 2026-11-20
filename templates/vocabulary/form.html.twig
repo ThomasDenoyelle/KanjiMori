@@ -15,7 +15,7 @@
                 </div>
             </div>
 
-            {{ form_start(form, {'attr': {'class': 'flex flex-col gap-6 w-full'}}) }}
+            {{ form_start(form, {attr: {class: 'flex flex-col gap-6 w-full'}}) }}
 
             <div class="px-6">
                 <div class="card">
@@ -24,10 +24,10 @@
                             <span class="label-text">Titre de la fiche</span>
                         </label>
                         {{ form_widget(form.title, {
-                            'attr': {
-                                'class': 'input input-bordered w-full text-base sm:text-lg',
-                                'placeholder': 'Ex: Vocabulaire - Leçon 1'
-                            }
+                            attr: {
+                                class: 'input input-bordered w-full text-base sm:text-lg',
+                                placeholder: 'Ex: Vocabulaire - Leçon 1',
+                            },
                         }) }}
                         <div class="text-error text-sm mt-1">{{ form_errors(form.title) }}</div>
                     </div>
@@ -40,19 +40,19 @@
                         <div class="md:col-span-4">
                             <label class="label md:hidden font-semibold text-xs text-base-content/70 pb-1">Kanji / Mot</label>
                             {{ form_widget(form.items.vars.prototype.kanji, {
-                                'attr': {'class': 'input input-bordered w-full font-bold text-lg', 'placeholder': 'Mot (ex: 猫)'}
+                                attr: {class: 'input input-bordered w-full font-bold text-lg', placeholder: 'Mot (ex: 猫)'},
                             }) }}
                         </div>
                         <div class="md:col-span-4">
                             <label class="label md:hidden font-semibold text-xs text-base-content/70 pb-1">Lecture (Hiragana)</label>
                             {{ form_widget(form.items.vars.prototype.reading, {
-                                'attr': {'class': 'input input-bordered w-full text-base-content/80', 'placeholder': 'Lecture (ex: ねこ)'}
+                                attr: {class: 'input input-bordered w-full text-base-content/80', placeholder: 'Lecture (ex: ねこ)'},
                             }) }}
                         </div>
                         <div class="md:col-span-3">
                             <label class="label md:hidden font-semibold text-xs text-base-content/70 pb-1">Traduction</label>
                             {{ form_widget(form.items.vars.prototype.translation, {
-                                'attr': {'class': 'input input-bordered w-full', 'placeholder': 'Sens (ex: chat)'}
+                                attr: {class: 'input input-bordered w-full', placeholder: 'Sens (ex: chat)'},
                             }) }}
                         </div>
                         <div class="md:col-span-1 flex justify-end items-center">
@@ -91,19 +91,19 @@
                                 <div class="md:col-span-4">
                                     <label class="label md:hidden font-semibold text-xs text-base-content/70 pb-1">Kanji / Mot</label>
                                     {{ form_widget(itemForm.kanji, {
-                                        'attr': {'class': 'input input-bordered w-full font-bold text-lg', 'placeholder': 'Mot (ex: 猫)'}
+                                        attr: {class: 'input input-bordered w-full font-bold text-lg', placeholder: 'Mot (ex: 猫)'},
                                     }) }}
                                 </div>
                                 <div class="md:col-span-4">
                                     <label class="label md:hidden font-semibold text-xs text-base-content/70 pb-1">Lecture (Hiragana)</label>
                                     {{ form_widget(itemForm.reading, {
-                                        'attr': {'class': 'input input-bordered w-full text-base-content/80', 'placeholder': 'Lecture (ex: ねこ)'}
+                                        attr: {class: 'input input-bordered w-full text-base-content/80', placeholder: 'Lecture (ex: ねこ)'},
                                     }) }}
                                 </div>
                                 <div class="md:col-span-3">
                                     <label class="label md:hidden font-semibold text-xs text-base-content/70 pb-1">Traduction</label>
                                     {{ form_widget(itemForm.translation, {
-                                        'attr': {'class': 'input input-bordered w-full', 'placeholder': 'Sens (ex: chat)'}
+                                        attr: {class: 'input input-bordered w-full', placeholder: 'Sens (ex: chat)'},
                                     }) }}
                                 </div>
                                 <div class="md:col-span-1 flex justify-end items-center">

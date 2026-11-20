@@ -3,8 +3,6 @@
 namespace App\Form;
 
 use App\Entity\Folder;
-use App\Repository\FolderRepository;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -42,7 +40,7 @@ class FolderType extends AbstractType
                 ],
             ])
         ;
-        $isSubFolder = $folder && $folder->getParent() !== null;
+        $isSubFolder = $folder && null !== $folder->getParent();
 
         if (!$isSubFolder) {
             $builder->add('isPublic', CheckboxType::class, [
