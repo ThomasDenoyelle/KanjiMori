@@ -3,7 +3,12 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\UserRepository;
+use App\State\CurrentUserProvider;
 use App\State\UserPasswordHasher;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -23,19 +28,41 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 #[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
 #[ApiResource(
+    operations: [
+        new Post(
+            security: "is_granted('PUBLIC_ACCESS')",
+            validationContext: ['groups' => ['Default', 'user:create']],
+            processor: UserPasswordHasher::class,
+        ),
+        new Get(
+            uriTemplate: '/me',
+            security: "is_granted('ROLE_USER')",
+            provider: CurrentUserProvider::class,
+        ),
+        new Get(
+            normalizationContext: ['groups' => ['user:public']],
+            security: "is_granted('ROLE_USER')",
+        ),
+        new Patch(
+            security: "is_granted('ROLE_USER') and object == user",
+            processor: UserPasswordHasher::class,
+        ),
+        new Delete(security: "is_granted('ROLE_USER') and object == user"),
+    ],
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:write']],
-    processor: UserPasswordHasher::class
 )]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['user:read', 'quiz:read', 'folder:read'])]
+    #[Groups(['user:read', 'user:public', 'quiz:read', 'folder:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    #[Assert\NotBlank(groups: ['user:create'])]
+    #[Assert\Email(groups: ['user:create'])]
     #[Groups(['user:read', 'user:write'])]
     private ?string $email = null;
 
@@ -52,14 +79,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['user:read', 'quiz:read', 'folder:read', 'user:write'])]
+    #[Groups(['user:read', 'user:public', 'quiz:read', 'folder:read', 'user:write'])]
     private ?string $firstname = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['user:read', 'quiz:read', 'folder:read', 'user:write'])]
+    #[Groups(['user:read', 'user:public', 'quiz:read', 'folder:read', 'user:write'])]
     private ?string $lastname = null;
 
     #[ORM\Column]
+    #[Groups(['user:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column]
@@ -81,6 +109,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?File $avatarFile = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['user:read', 'user:public', 'quiz:read', 'folder:read'])]
     private ?string $avatar = null;
 
     #[ORM\Column(nullable: true)]
@@ -110,6 +139,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\ManyToMany(targetEntity: self::class, mappedBy: 'following')]
     private Collection $followers;
 
+    #[Assert\NotBlank(groups: ['user:create'])]
+    #[Assert\Length(min: 8, groups: ['user:create'])]
     #[Groups(['user:write'])]
     private ?string $plainPassword = null;
 

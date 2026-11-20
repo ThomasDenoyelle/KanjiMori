@@ -18,14 +18,17 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\HasLifecycleCallbacks]
 #[ApiResource(
     operations: [
-        new Post(security: "is_granted('ROLE_USER')"),
+        new Post(
+            security: "is_granted('ROLE_USER')",
+            securityPostDenormalize: 'object.getQuiz() != null and object.getQuiz().isAccessibleBy(user)',
+            processor: CurrentUserProcessor::class,
+        ),
         new Get(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
         new GetCollection(security: "is_granted('ROLE_USER')"),
         new Delete(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
     ],
     normalizationContext: ['groups' => ['attempt:read']],
     denormalizationContext: ['groups' => ['attempt:write']],
-    processor: CurrentUserProcessor::class
 )]
 class QuizAttempt
 {

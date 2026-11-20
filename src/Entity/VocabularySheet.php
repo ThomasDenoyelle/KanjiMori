@@ -2,24 +2,56 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\VocabularySheetRepository;
+use App\State\CurrentUserProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: VocabularySheetRepository::class)]
 #[ORM\HasLifecycleCallbacks]
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            normalizationContext: ['groups' => ['sheet:list']],
+            security: "is_granted('ROLE_USER')",
+        ),
+        new Get(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
+        new Post(security: "is_granted('ROLE_USER')", processor: CurrentUserProcessor::class),
+        new Patch(
+            security: "is_granted('ROLE_USER') and object.getAuthor() == user",
+            processor: CurrentUserProcessor::class,
+        ),
+        new Delete(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
+    ],
+    normalizationContext: ['groups' => ['sheet:read']],
+    denormalizationContext: ['groups' => ['sheet:write']],
+    order: ['createdAt' => 'DESC'],
+)]
 class VocabularySheet
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['sheet:list', 'sheet:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 255)]
+    #[Groups(['sheet:list', 'sheet:read', 'sheet:write'])]
     private ?string $title = null;
 
     #[ORM\Column]
+    #[Groups(['sheet:list', 'sheet:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'vocabularySheets')]
@@ -29,7 +61,8 @@ class VocabularySheet
     /**
      * @var Collection<int, VocabularyItem>
      */
-    #[ORM\OneToMany(targetEntity: VocabularyItem::class, mappedBy: 'sheet', cascade: ['persist', 'remove'], orphanRemoval: true,)]
+    #[ORM\OneToMany(targetEntity: VocabularyItem::class, mappedBy: 'sheet', cascade: ['persist', 'remove'], orphanRemoval: true, fetch: 'EXTRA_LAZY')]
+    #[Groups(['sheet:read', 'sheet:write'])]
     private Collection $items;
 
     public function __construct()
@@ -84,6 +117,12 @@ class VocabularySheet
     public function getItems(): Collection
     {
         return $this->items;
+    }
+
+    #[Groups(['sheet:list'])]
+    public function getItemsCount(): int
+    {
+        return $this->items->count();
     }
 
     public function addItem(VocabularyItem $item): static

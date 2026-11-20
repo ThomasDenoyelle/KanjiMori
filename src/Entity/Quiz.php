@@ -22,15 +22,14 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\HasLifecycleCallbacks]
 #[ApiResource(
     operations: [
-        new Post(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_USER')", processor: CurrentUserProcessor::class),
         new Get(security: "is_granted('ROLE_USER') and object.isAccessibleBy(user)"),
         new GetCollection(security: "is_granted('ROLE_USER')"),
-        new Patch(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
+        new Patch(security: "is_granted('ROLE_USER') and object.getAuthor() == user", processor: CurrentUserProcessor::class),
         new Delete(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
     ],
     normalizationContext: ['groups' => ['quiz:read']],
     denormalizationContext: ['groups' => ['quiz:write']],
-    processor: CurrentUserProcessor::class
 )]
 #[ApiFilter(BooleanFilter::class, properties: ['isPublic'])]
 #[ApiFilter(SearchFilter::class, properties: ['author' => 'exact', 'title' => 'ipartial'])]

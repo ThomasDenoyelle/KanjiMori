@@ -21,15 +21,22 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[HasLifecycleCallbacks]
 #[ApiResource(
     operations: [
-        new Post(security: "is_granted('ROLE_USER')"),
+        new Post(
+            security: "is_granted('ROLE_USER')",
+            securityPostDenormalize: 'object.canBeSavedBy(user)',
+            processor: CurrentUserProcessor::class,
+        ),
         new Get(security: "is_granted('ROLE_USER') and object.isAccessibleBy(user)"),
         new GetCollection(security: "is_granted('ROLE_USER')"),
-        new Patch(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
+        new Patch(
+            security: "is_granted('ROLE_USER') and object.getAuthor() == user",
+            securityPostDenormalize: 'object.canBeSavedBy(user)',
+            processor: CurrentUserProcessor::class,
+        ),
         new Delete(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
     ],
     normalizationContext: ['groups' => ['folder:read']],
     denormalizationContext: ['groups' => ['folder:write']],
-    processor: CurrentUserProcessor::class
 )]
 class Folder
 {
@@ -279,7 +286,7 @@ class Folder
     public function getRootFolder(): self
     {
         $current = $this;
-        while ($current->getParent() !== null) {
+        while (null !== $current->getParent()) {
             $current = $current->getParent();
         }
 
@@ -302,5 +309,26 @@ class Folder
         }
 
         return false;
+    }
+
+    /**
+     * Vérifie les relations envoyées par le client (appelé par securityPostDenormalize,
+     * donc APRÈS la désérialisation du JSON et AVANT l'enregistrement).
+     * - on ne peut ranger un dossier que dans un de SES dossiers ;
+     * - on ne peut y mettre que des quiz auxquels on a accès.
+     */
+    public function canBeSavedBy(User $user): bool
+    {
+        if (null !== $this->parent && $this->parent->getAuthor() !== $user) {
+            return false;
+        }
+
+        foreach ($this->quizzes as $quiz) {
+            if (!$quiz->isAccessibleBy($user)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
