@@ -7,6 +7,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Folder;
 use App\Entity\Quiz;
 use App\Entity\QuizAttempt;
+use App\Entity\VocabularySheet;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -21,7 +22,7 @@ class CurrentUserProcessor implements ProcessorInterface
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
         if ('POST' === $operation->getMethod()) {
-            if ($data instanceof Quiz || $data instanceof Folder || $data instanceof QuizAttempt) {
+            if ($data instanceof Quiz || $data instanceof Folder || $data instanceof QuizAttempt || $data instanceof VocabularySheet) {
                 $data->setAuthor($this->security->getUser());
             }
         }
