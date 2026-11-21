@@ -1,0 +1,15 @@
+gesdinet_jwt_refresh_token:
+    refresh_token_class: App\Entity\RefreshToken
+    ttl: 2592000
+    single_use: true
+    cookie:
+        enabled: true
+        http_only: true
+        secure: true
+        same_site: strict
+        path: /api/token
+        remove_token_from_body: true
+when@dev:
+    gesdinet_jwt_refresh_token:
+        cookie:
+            secure: false
