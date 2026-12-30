@@ -29,6 +29,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     ],
     normalizationContext: ['groups' => ['attempt:read']],
     denormalizationContext: ['groups' => ['attempt:write']],
+    order: ['createdAt' => 'DESC'],
 )]
 class QuizAttempt
 {
