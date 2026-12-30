@@ -4,11 +4,7 @@ namespace App\Service;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class ApiService
@@ -26,13 +22,23 @@ class ApiService
     }
 
     /**
-     * @throws TransportExceptionInterface
-     * @throws ServerExceptionInterface
-     * @throws RedirectionExceptionInterface
-     * @throws DecodingExceptionInterface
-     * @throws ClientExceptionInterface
+     * Comme fetchVocabulary, mais renvoie une liste vide si le service ne répond pas.
      */
     public function analyseText(string $text): array
+    {
+        try {
+            return $this->fetchVocabulary($text);
+        } catch (ExceptionInterface) {
+            return [];
+        }
+    }
+
+    /**
+     * Extrait les mots d'un texte japonais.
+     *
+     * @throws ExceptionInterface si le service ne répond pas ou renvoie une erreur
+     */
+    public function fetchVocabulary(string $text): array
     {
         try {
             $response = $this->httpClientInterface->request('POST', $this->apiUrl.'/generate', [
@@ -43,15 +49,15 @@ class ApiService
                 'json' => [
                     'text' => $text,
                 ],
+                // En secondes. L'appli attend 30 s : Symfony doit abandonner avant elle
+                'max_duration' => 25,
             ]);
 
-            $responseText = $response->toArray();
+            return $response->toArray()['vocabulary'] ?? [];
+        } catch (ExceptionInterface $e) {
+            $this->logger?->error('Error while analyzing text: '.$e->getMessage());
 
-            return $responseText['vocabulary'] ?? [];
-        } catch (\Exception $e) {
-            $this->logger->error('Error while analyzing text: '.$e->getMessage());
-
-            return [];
+            throw $e;
         }
     }
 }
