@@ -7,9 +7,11 @@ use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Dto\UserUpdateInput;
 use App\Repository\UserRepository;
 use App\State\CurrentUserProvider;
 use App\State\UserPasswordHasher;
+use App\State\UserUpdateProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -45,7 +47,8 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
         ),
         new Patch(
             security: "is_granted('ROLE_USER') and object == user",
-            processor: UserPasswordHasher::class,
+            input: UserUpdateInput::class,
+            processor: UserUpdateProcessor::class,
         ),
         new Delete(security: "is_granted('ROLE_USER') and object == user"),
     ],
