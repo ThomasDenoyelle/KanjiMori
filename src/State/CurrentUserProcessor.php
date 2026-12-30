@@ -27,6 +27,11 @@ class CurrentUserProcessor implements ProcessorInterface
             }
         }
 
+        // Comme sur le site : un sous-dossier a toujours la visibilité de son parent
+        if ($data instanceof Folder && null !== $data->getParent()) {
+            $data->setIsPublic((bool) $data->getParent()->isPublic());
+        }
+
         return $this->processor->process($data, $operation, $uriVariables, $context);
     }
 }

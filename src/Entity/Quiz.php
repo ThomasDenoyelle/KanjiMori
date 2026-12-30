@@ -229,6 +229,15 @@ class Quiz
         return $this->isPublic;
     }
 
+    /**
+     * Pour l'API : sans ce getter, le serializer ne trouve pas comment lire « isPublic »
+     * et retire le champ des réponses, sans erreur.
+     */
+    public function getIsPublic(): ?bool
+    {
+        return $this->isPublic;
+    }
+
     public function setIsPublic(?bool $isPublic): static
     {
         $this->isPublic = $isPublic;

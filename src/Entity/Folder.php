@@ -16,6 +16,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\HasLifecycleCallbacks;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: FolderRepository::class)]
 #[HasLifecycleCallbacks]
@@ -48,6 +49,8 @@ class Folder
 
     #[ORM\Column(length: 255)]
     #[Groups(['folder:read', 'folder:write', 'user:read'])]
+    #[Assert\NotBlank(normalizer: 'trim')]
+    #[Assert\Length(max: 255)]
     private ?string $title = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -64,7 +67,7 @@ class Folder
 
     #[ORM\Column]
     #[Groups(['folder:read', 'folder:write'])]
-    private ?bool $isPublic = null;
+    private ?bool $isPublic = false;
 
     #[ORM\ManyToOne(inversedBy: 'folders')]
     #[ORM\JoinColumn(nullable: false)]
@@ -162,9 +165,29 @@ class Folder
         return $this->isPublic;
     }
 
+    /**
+     * Pour l'API : sans ce getter, le serializer ne trouve pas comment lire « isPublic »
+     * et retire le champ des réponses, sans erreur.
+     */
+    public function getIsPublic(): ?bool
+    {
+        return $this->isPublic;
+    }
+
+    /**
+     * Les sous-dossiers suivent toujours leur parent. Un dossier privé n'a plus de membres.
+     */
     public function setIsPublic(bool $isPublic): static
     {
         $this->isPublic = $isPublic;
+
+        if (!$isPublic) {
+            $this->members->clear();
+        }
+
+        foreach ($this->children as $child) {
+            $child->setIsPublic($isPublic);
+        }
 
         return $this;
     }
