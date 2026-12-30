@@ -6,12 +6,10 @@ use App\Entity\User;
 use App\Form\RegistrationFormType;
 use App\Security\EmailVerifier;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -56,13 +54,7 @@ class RegistrationController extends AbstractController
             $entityManager->flush();
 
             // generate a signed url and email it to the user
-            $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
-                new TemplatedEmail()
-                    ->from(new Address('kanjimori.app@gmail.com', 'KanjiMori'))
-                    ->to((string) $user->getEmail())
-                    ->subject('Veuillez confirmer votre email')
-                    ->htmlTemplate('registration/confirmation_email.html.twig')
-            );
+            $this->emailVerifier->sendVerificationEmail($user);
 
             $security->login($user);
 
@@ -120,13 +112,7 @@ class RegistrationController extends AbstractController
             return $this->redirectToRoute('user_profil', ['user' => $user->getId()]);
         }
 
-        $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
-            new TemplatedEmail()
-                ->from(new Address('kanjimori.app@gmail.com', 'KanjiMori'))
-                ->to((string) $user->getEmail())
-                ->subject('Veuillez confirmer votre email')
-                ->htmlTemplate('registration/confirmation_email.html.twig')
-        );
+        $this->emailVerifier->sendVerificationEmail($user);
 
         $this->addFlash('success', 'Un nouvel email de vérification vous a été envoyé.');
 

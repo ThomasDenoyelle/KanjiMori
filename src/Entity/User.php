@@ -10,7 +10,7 @@ use ApiPlatform\Metadata\Post;
 use App\Dto\UserUpdateInput;
 use App\Repository\UserRepository;
 use App\State\CurrentUserProvider;
-use App\State\UserPasswordHasher;
+use App\State\UserRegistrationProcessor;
 use App\State\UserUpdateProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -28,13 +28,13 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
-#[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
+#[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cet email.')]
 #[ApiResource(
     operations: [
         new Post(
             security: "is_granted('PUBLIC_ACCESS')",
             validationContext: ['groups' => ['Default', 'user:create']],
-            processor: UserPasswordHasher::class,
+            processor: UserRegistrationProcessor::class,
         ),
         new Get(
             uriTemplate: '/me',
@@ -64,8 +64,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Assert\NotBlank(groups: ['user:create'])]
-    #[Assert\Email(groups: ['user:create'])]
+    #[Assert\NotBlank(normalizer: 'trim', message: 'L\'email est obligatoire.', groups: ['user:create'])]
+    #[Assert\Email(message: 'Cet email n\'est pas valide.', groups: ['user:create'])]
+    #[Assert\Length(max: 180, groups: ['user:create'])]
     #[Groups(['user:read', 'user:write'])]
     private ?string $email = null;
 
@@ -82,10 +83,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(normalizer: 'trim', message: 'Le prénom est obligatoire.', groups: ['user:create'])]
+    #[Assert\Length(max: 255, groups: ['user:create'])]
     #[Groups(['user:read', 'user:public', 'quiz:read', 'folder:read', 'user:write'])]
     private ?string $firstname = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(normalizer: 'trim', message: 'Le nom est obligatoire.', groups: ['user:create'])]
+    #[Assert\Length(max: 255, groups: ['user:create'])]
     #[Groups(['user:read', 'user:public', 'quiz:read', 'folder:read', 'user:write'])]
     private ?string $lastname = null;
 
@@ -142,8 +147,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\ManyToMany(targetEntity: self::class, mappedBy: 'following')]
     private Collection $followers;
 
-    #[Assert\NotBlank(groups: ['user:create'])]
-    #[Assert\Length(min: 8, groups: ['user:create'])]
+    #[Assert\NotBlank(message: 'Le mot de passe est obligatoire.', groups: ['user:create'])]
+    #[Assert\Length(min: 8, max: 4096, minMessage: 'Le mot de passe doit faire au moins {{ limit }} caractères.', groups: ['user:create'])]
     #[Groups(['user:write'])]
     private ?string $plainPassword = null;
 

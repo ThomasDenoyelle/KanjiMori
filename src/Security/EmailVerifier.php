@@ -7,6 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
@@ -19,7 +20,21 @@ class EmailVerifier
     ) {
     }
 
-    public function sendEmailConfirmation(string $verifyEmailRouteName, User $user, TemplatedEmail $email): void
+    /**
+     * Envoie à l'utilisateur le lien qui confirme son adresse email.
+     */
+    public function sendVerificationEmail(User $user): void
+    {
+        $this->sendEmailConfirmation('app_verify_email', $user,
+            new TemplatedEmail()
+                ->from(new Address('kanjimori.app@gmail.com', 'KanjiMori'))
+                ->to((string) $user->getEmail())
+                ->subject('Confirme ton adresse email')
+                ->htmlTemplate('registration/confirmation_email.html.twig')
+        );
+    }
+
+    private function sendEmailConfirmation(string $verifyEmailRouteName, User $user, TemplatedEmail $email): void
     {
         $signatureComponents = $this->verifyEmailHelper->generateSignature(
             $verifyEmailRouteName,
