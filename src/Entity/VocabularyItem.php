@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\VocabularyItemRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: VocabularyItemRepository::class)]
 class VocabularyItem
@@ -16,14 +17,17 @@ class VocabularyItem
     private ?int $id = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
     #[Groups(['sheet:read', 'sheet:write'])]
     private ?string $kanji = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
     #[Groups(['sheet:read', 'sheet:write'])]
     private ?string $reading = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
     #[Groups(['sheet:read', 'sheet:write'])]
     private ?string $translation = null;
 

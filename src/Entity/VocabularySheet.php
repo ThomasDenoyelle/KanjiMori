@@ -8,8 +8,10 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Dto\VocabularySheetUpdateInput;
 use App\Repository\VocabularySheetRepository;
 use App\State\CurrentUserProcessor;
+use App\State\VocabularySheetUpdateProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -28,7 +30,8 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(security: "is_granted('ROLE_USER')", processor: CurrentUserProcessor::class),
         new Patch(
             security: "is_granted('ROLE_USER') and object.getAuthor() == user",
-            processor: CurrentUserProcessor::class,
+            input: VocabularySheetUpdateInput::class,
+            processor: VocabularySheetUpdateProcessor::class,
         ),
         new Delete(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
     ],
@@ -62,6 +65,8 @@ class VocabularySheet
      * @var Collection<int, VocabularyItem>
      */
     #[ORM\OneToMany(targetEntity: VocabularyItem::class, mappedBy: 'sheet', cascade: ['persist', 'remove'], orphanRemoval: true, fetch: 'EXTRA_LAZY')]
+    #[ORM\OrderBy(['id' => 'ASC'])]
+    #[Assert\Valid]
     #[Groups(['sheet:read', 'sheet:write'])]
     private Collection $items;
 
