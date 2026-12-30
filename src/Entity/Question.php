@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: QuestionRepository::class)]
 class Question
@@ -19,14 +20,20 @@ class Question
 
     #[ORM\Column(length: 255)]
     #[Groups(['quiz:read', 'quiz:write'])]
+    #[Assert\NotBlank(normalizer: 'trim')]
+    #[Assert\Length(max: 255)]
     private ?string $kanji = null;
 
     #[ORM\Column(length: 255)]
     #[Groups(['quiz:read', 'quiz:write'])]
+    #[Assert\NotBlank(normalizer: 'trim')]
+    #[Assert\Length(max: 255)]
     private ?string $reading = null;
 
     #[ORM\Column(length: 255)]
     #[Groups(['quiz:read', 'quiz:write'])]
+    #[Assert\NotBlank(normalizer: 'trim')]
+    #[Assert\Length(max: 255)]
     private ?string $translation = null;
 
     #[ORM\ManyToOne(inversedBy: 'questions')]
@@ -34,9 +41,12 @@ class Question
     private ?Quiz $quiz = null;
 
     /**
+     * Pas d'orphanRemoval : supprimer une question garde les réponses dans l'historique.
+     * La base met simplement leur lien à NULL (onDelete dans AnswerAttempt).
+     *
      * @var Collection<int, AnswerAttempt>
      */
-    #[ORM\OneToMany(targetEntity: AnswerAttempt::class, mappedBy: 'question', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: AnswerAttempt::class, mappedBy: 'question')]
     private Collection $answerAttempts;
 
     public function __construct()

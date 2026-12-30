@@ -11,12 +11,15 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Dto\QuizUpdateInput;
 use App\Repository\QuizRepository;
 use App\State\CurrentUserProcessor;
+use App\State\QuizUpdateProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: QuizRepository::class)]
 #[ORM\HasLifecycleCallbacks]
@@ -25,7 +28,11 @@ use Symfony\Component\Serializer\Attribute\Groups;
         new Post(security: "is_granted('ROLE_USER')", processor: CurrentUserProcessor::class),
         new Get(security: "is_granted('ROLE_USER') and object.isAccessibleBy(user)"),
         new GetCollection(security: "is_granted('ROLE_USER')"),
-        new Patch(security: "is_granted('ROLE_USER') and object.getAuthor() == user", processor: CurrentUserProcessor::class),
+        new Patch(
+            security: "is_granted('ROLE_USER') and object.getAuthor() == user",
+            input: QuizUpdateInput::class,
+            processor: QuizUpdateProcessor::class,
+        ),
         new Delete(security: "is_granted('ROLE_USER') and object.getAuthor() == user"),
     ],
     normalizationContext: ['groups' => ['quiz:read']],
@@ -43,6 +50,8 @@ class Quiz
 
     #[ORM\Column(length: 255)]
     #[Groups(['quiz:read', 'folder:read', 'quiz:write', 'attempt:read'])]
+    #[Assert\NotBlank(normalizer: 'trim')]
+    #[Assert\Length(max: 255)]
     private ?string $title = null;
 
     #[ORM\ManyToOne]
@@ -62,7 +71,9 @@ class Quiz
      * @var Collection<int, Question>
      */
     #[ORM\OneToMany(targetEntity: Question::class, mappedBy: 'quiz', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => 'ASC'])]
     #[Groups(['quiz:read', 'quiz:write'])]
+    #[Assert\Valid]
     private Collection $questions;
 
     /**
