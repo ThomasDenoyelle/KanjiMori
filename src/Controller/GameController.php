@@ -265,8 +265,10 @@ final class GameController extends AbstractController
         $failedCount = 0;
         $failedQuestionIds = [];
         foreach ($quizAttempt->getAnswerAttempts() as $answer) {
-            if (!$answer->isCorrect() && !in_array($answer->getQuestion()->getId(), $failedQuestionIds, true)) {
-                $failedQuestionIds[] = $answer->getQuestion()->getId();
+            // Null si la question a été supprimée, ou si la partie vient de l'appli mobile
+            $questionId = $answer->getQuestion()?->getId();
+            if (!$answer->isCorrect() && null !== $questionId && !in_array($questionId, $failedQuestionIds, true)) {
+                $failedQuestionIds[] = $questionId;
                 ++$failedCount;
             }
         }
@@ -524,8 +526,8 @@ final class GameController extends AbstractController
         $failedQuestionIds = [];
         foreach ($quizAttempt->getAnswerAttempts() as $answerAttempt) {
             if (!$answerAttempt->isCorrect()) {
-                $questionId = $answerAttempt->getQuestion()->getId();
-                if (!in_array($questionId, $failedQuestionIds, true)) {
+                $questionId = $answerAttempt->getQuestion()?->getId();
+                if (null !== $questionId && !in_array($questionId, $failedQuestionIds, true)) {
                     $failedQuestionIds[] = $questionId;
                 }
             }
